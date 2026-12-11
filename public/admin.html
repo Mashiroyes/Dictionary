@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>访问统计 · Mashiro Dict 管理后台</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f9fb;color:#172235;font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1160px;margin:0 auto;padding:24px 20px 48px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+  .brand img{width:42px;height:42px;border-radius:10px;object-fit:cover;display:block}
+  .brand h1{font-size:20px;margin:0;font-weight:700}
+  .brand span{font-size:13px;color:#64798d;display:block}
+  .actions{display:flex;align-items:center;gap:10px}
+  .meta{font-size:13px;color:#64798d}
+  .btn{appearance:none;border:1px solid #d5e0e8;background:#fff;color:#334155;border-radius:8px;padding:7px 14px;font:500 14px/1.4 inherit;cursor:pointer;text-decoration:none;transition:all .15s}
+  .btn:hover{border-color:#0b7a99;color:#0b7a99;background:#f0f9ff}
+  .btn-primary{background:#0b7a99;border-color:#0b7a99;color:#fff}
+  .btn-primary:hover{background:#096580;color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+  .kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;box-shadow:0 1px 3px #0f172a08}
+  .kpi-label{font-size:13px;color:#64798d;margin-bottom:6px}
+  .kpi-val{font-size:28px;font-weight:700;color:#0f172a;line-height:1.2}
+  .kpi-sub{font-size:12px;color:#64798d;margin-top:4px}
+  .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px #0f172a08}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .card h2{font-size:16px;margin:0;font-weight:700}
+  .tabs{display:inline-flex;gap:4px;background:#f1f5f9;padding:3px;border-radius:8px}
+  .tab{border:none;background:transparent;color:#475569;padding:4px 10px;border-radius:6px;font:500 13px inherit;cursor:pointer}
+  .tab.active{background:#fff;color:#0b7a99;box-shadow:0 1px 2px #0f172a12}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #f1f5f9}
+  th{color:#64798d;font-weight:600;font-size:12px}
+  tbody tr.day-row{cursor:pointer;transition:background .12s}
+  tbody tr.day-row:hover{background:#f8fafc}
+  tbody tr.day-row.selected{background:#e0f2fe70}
+  .bar-wrap{display:flex;align-items:center;gap:8px}
+  .bar{height:8px;border-radius:99px;background:#0b7a99;min-width:4px}
+  .word-list{display:flex;flex-wrap:wrap;gap:8px}
+  .word-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:#f8fafc;border:1px solid #e2e8f0;color:#0f172a;text-decoration:none;font-size:14px;transition:all .12s}
+  .word-pill:hover{border-color:#0b7a99;background:#f0f9ff;color:#0b7a99}
+  .word-pill em{font-style:normal;font-size:12px;color:#64798d;background:#e2e8f0;padding:1px 6px;border-radius:99px}
+  .empty{color:#94a3b8;font-size:14px;padding:16px 0;text-align:center}
+  .err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="/" title="返回词典首页">
+      <img src="/favicon.svg" alt="Mashiro Dict">
+      <div>
+        <h1>Mashiro Dict 访问统计</h1>
+        <span>每日独立访客 IP 与当天热门查询词汇</span>
+      </div>
+    </a>
+    <div class="actions">
+      <span class="meta" id="updatedAt">加载中...</span>
+      <button class="btn btn-primary" id="refreshBtn" type="button">刷新数据</button>
+      <a class="btn" href="/">返回词典</a>
+    </div>
+  </header>
+
+  <div id="errorBox" class="err" hidden></div>
+
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">今日独立访客 IP</div>
+      <div class="kpi-val" id="kpiTodayIps">-</div>
+      <div class="kpi-sub" id="kpiTodayLookupIps">实际查词 IP: -</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">今日查词次数</div>
+      <div class="kpi-val" id="kpiTodayLookups">-</div>
+      <div class="kpi-sub" id="kpiTodayDate">-</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">累计独立访客 IP</div>
+      <div class="kpi-val" id="kpiTotalIps">-</div>
+      <div class="kpi-sub" id="kpiTotalLookupIps">累计查词 IP: -</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">累计查词次数</div>
+      <div class="kpi-val" id="kpiTotalLookups">-</div>
+      <div class="kpi-sub" id="kpiTotalReqs">总请求: -</div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-head">
+        <h2>每日访客统计（点击日期查看当天热词）</h2>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>独立访客 IP</th>
+            <th>查词 IP</th>
+            <th>查词次数</th>
+            <th>总请求</th>
+          </tr>
+        </thead>
+        <tbody id="dailyBody">
+          <tr><td colspan="5" class="empty">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="queriesTitle">当天热门查询词汇</h2>
+        <div class="tabs">
+          <button type="button" class="tab active" id="tabDay">当天</button>
+          <button type="button" class="tab" id="tabAll">累计</button>
+        </div>
+      </div>
+      <div id="wordList" class="word-list"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+let stateData = null;
+let selectedDate = null;
+let queryMode = 'day';
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderQueries() {
+  const box = document.getElementById('wordList');
+  const title = document.getElementById('queriesTitle');
+  if (!stateData) return;
+  let items = [];
+  if (queryMode === 'all') {
+    title.textContent = '累计热门查询词汇 (Top 30)';
+    items = stateData.all_top_queries || [];
+  } else {
+    const dayObj = (stateData.daily || []).find(d => d.date === selectedDate);
+    title.textContent = (selectedDate || stateData.today) + ' 热门查询词汇';
+    items = dayObj ? (dayObj.top_queries || []) : [];
+  }
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">该日期暂无查词记录</div>';
+    return;
+  }
+  box.innerHTML = items.map(it =>
+    `<a class="word-pill" href="/?dict_q=${encodeURIComponent(it.word)}" target="_blank" rel="noopener">${esc(it.word)}<em>${it.count}</em></a>`
+  ).join('');
+}
+
+function render() {
+  const d = stateData;
+  const s = d.summary;
+  document.getElementById('updatedAt').textContent = '更新于 ' + d.generated_at;
+  document.getElementById('kpiTodayIps').textContent = s.today_unique_ips;
+  document.getElementById('kpiTodayLookupIps').textContent = '实际查词 IP: ' + s.today_lookup_ips;
+  document.getElementById('kpiTodayLookups').textContent = s.today_lookups;
+  document.getElementById('kpiTodayDate').textContent = '统计日期: ' + d.today;
+  document.getElementById('kpiTotalIps').textContent = s.total_unique_ips;
+  document.getElementById('kpiTotalLookupIps').textContent = '累计查词 IP: ' + s.total_lookup_ips;
+  document.getElementById('kpiTotalLookups').textContent = s.total_lookups;
+  document.getElementById('kpiTotalReqs').textContent = '总请求: ' + s.total_requests + ' (' + s.days_tracked + ' 天)';
+
+  const daily = d.daily || [];
+  if (!selectedDate || !daily.some(x => x.date === selectedDate)) {
+    selectedDate = daily.length ? daily[0].date : d.today;
+  }
+  const maxIp = Math.max(1, ...daily.map(x => x.unique_ips));
+  const tbody = document.getElementById('dailyBody');
+  if (!daily.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无访问数据</td></tr>';
+  } else {
+    tbody.innerHTML = daily.map(row => {
+      const pct = Math.round((row.unique_ips / maxIp) * 100);
+      const sel = row.date === selectedDate ? ' selected' : '';
+      return `<tr class="day-row${sel}" data-date="${esc(row.date)}">
+        <td><strong>${esc(row.date)}</strong>${row.date === d.today ? ' <span style="color:#0b7a99;font-size:12px">今天</span>' : ''}</td>
+        <td><div class="bar-wrap"><span style="min-width:28px">${row.unique_ips}</span><div class="bar" style="width:${Math.max(6, pct * 0.9)}px"></div></div></td>
+        <td>${row.lookup_ips}</td>
+        <td>${row.lookups}</td>
+        <td>${row.requests}</td>
+      </tr>`;
+    }).join('');
+    tbody.querySelectorAll('tr.day-row').forEach(tr => {
+      tr.addEventListener('click', () => {
+        selectedDate = tr.dataset.date;
+        queryMode = 'day';
+        document.getElementById('tabDay').classList.add('active');
+        document.getElementById('tabAll').classList.remove('active');
+        tbody.querySelectorAll('tr.day-row').forEach(r => r.classList.toggle('selected', r === tr));
+        renderQueries();
+      });
+    });
+  }
+  renderQueries();
+}
+
+async function load(force = false) {
+  const err = document.getElementById('errorBox');
+  err.hidden = true;
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  btn.textContent = '刷新中...';
+  try {
+    const res = await fetch('/api/dict/admin/stats' + (force ? '?refresh=1' : ''), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    stateData = await res.json();
+    render();
+  } catch (e) {
+    err.textContent = '加载统计失败：' + e.message;
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '刷新数据';
+  }
+}
+
+document.getElementById('refreshBtn').addEventListener('click', () => load(true));
+document.getElementById('tabDay').addEventListener('click', () => {
+  queryMode = 'day';
+  document.getElementById('tabDay').classList.add('active');
+  document.getElementById('tabAll').classList.remove('active');
+  renderQueries();
+});
+document.getElementById('tabAll').addEventListener('click', () => {
+  queryMode = 'all';
+  document.getElementById('tabAll').classList.add('active');
+  document.getElementById('tabDay').classList.remove('active');
+  renderQueries();
+});
+
+load(false);
+</script>
+</body>
+</html>

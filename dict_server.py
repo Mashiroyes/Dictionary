@@ -333,3 +333,9 @@ def asset(ident: str, path: str, request: Request):
         css = target.read_text(encoding='utf-8-sig', errors='replace')
         return Response(css_rewrite(css, ident, str(Path(path).parent)), media_type='text/css', headers=headers)
     return FileResponse(target, headers=headers)
+
+
+@app.get('/api/dict/admin/stats')
+def admin_stats(refresh: int = 0):
+    from admin_stats import collect_admin_stats
+    return collect_admin_stats(force=bool(refresh))
