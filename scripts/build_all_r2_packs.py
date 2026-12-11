@@ -4,9 +4,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-scripts=Path('/opt/plan-dict/app/scripts')
+scripts=Path('/opt/mashiro-dict/app/scripts')
 for ident in (sys.argv[1:] or ('nihon-kokugo','daijisen','kojien','lu-gusun','xinshiji','meikyo','ingo')):
-    folder=Path('/opt/plan-dict/pack-staging')/ident
+    folder=Path('/opt/mashiro-dict/pack-staging')/ident
     subprocess.run(['python3',str(scripts/'build_r2_asset_pack.py'),ident,str(folder)],check=True)
     with sqlite3.connect(folder/'index.sqlite3') as db:
         count=db.execute('SELECT COUNT(*) FROM resources').fetchone()[0]

@@ -6,9 +6,9 @@ After=network.target
 Type=simple
 User=admin
 Group=admin
-WorkingDirectory=/opt/plan-dict/app
-Environment=PYTHONPATH=/opt/plan-dict/app/lib
-Environment=DICT_DATA_DIR=/opt/plan-dict/releases/current
+WorkingDirectory=/opt/mashiro-dict/app
+Environment=PYTHONPATH=/opt/mashiro-dict/app/lib
+Environment=DICT_DATA_DIR=/opt/mashiro-dict/releases/current
 Environment=DICT_TRUST_AUTHENTICATED_PROXY=1
 ExecStart=/usr/bin/python3 -m uvicorn dict_server:app --host 127.0.0.1 --port 18742
 Restart=on-failure

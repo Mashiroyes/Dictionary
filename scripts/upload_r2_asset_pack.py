@@ -6,7 +6,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0,'/opt/plan-dict/app/lib')
+sys.path.insert(0,'/opt/mashiro-dict/app/lib')
 import boto3
 from boto3.s3.transfer import TransferConfig
 
@@ -16,7 +16,7 @@ meta=dict(db.execute('SELECT key,value FROM metadata'))
 db.close()
 file=folder/'assets.pack';size=file.stat().st_size
 assert size==int(meta['size'])
-creds=json.loads(Path('/etc/plan-dict/r2.json').read_text(encoding='utf-8'))
+creds=json.loads(Path('/etc/mashiro-dict/r2.json').read_text(encoding='utf-8'))
 c=boto3.client('s3',endpoint_url=creds['endpoint'],aws_access_key_id=creds['access_key'],aws_secret_access_key=creds['secret_key'],region_name='auto')
 part_size=16*1024**2
 sha=hashlib.sha256();parts=[]

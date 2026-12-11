@@ -1,9 +1,9 @@
 from pathlib import Path
-p=Path('/opt/plan-dict/app')
+p=Path('/opt/mashiro-dict/app')
 server=p/'dict_server.py'
 s=server.read_text()
 old="    return [{'id': r['id'], 'name':r['name'], 'lang':r['lang'], 'priority':r['priority'], 'css':json.loads(r['css'])} for r in rows]"
-new="""    defaults_path = Path(os.environ.get('DICT_DEFAULTS_FILE', '/etc/plan-dict/dictionary-defaults.json'))
+new="""    defaults_path = Path(os.environ.get('DICT_DEFAULTS_FILE', '/etc/mashiro-dict/dictionary-defaults.json'))
     try:
         defaults = json.loads(defaults_path.read_text(encoding='utf-8')) if defaults_path.exists() else {}
         if not isinstance(defaults, dict):

@@ -1,7 +1,7 @@
 from pathlib import Path
 import shutil, time
-p=Path('/opt/plan-dict/app/public')
-b=Path('/opt/plan-dict')/('pin-image-backup-'+time.strftime('%Y%m%d-%H%M%S'))
+p=Path('/opt/mashiro-dict/app/public')
+b=Path('/opt/mashiro-dict')/('pin-image-backup-'+time.strftime('%Y%m%d-%H%M%S'))
 b.mkdir()
 for name in ['dictionary.js','dictionary.css','index.html']: shutil.copy2(p/name,b/name)
 s=(p/'dictionary.js').read_text()

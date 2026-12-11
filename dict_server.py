@@ -191,7 +191,7 @@ async def auth(request: Request, call_next):
 def list_dicts():
     with connect() as conn:
         rows = conn.execute(f'SELECT {dictionary_select_columns()} FROM dictionaries ORDER BY priority,id').fetchall()
-    defaults_path = Path(os.environ.get('DICT_DEFAULTS_FILE', '/opt/plan-dict/app/dictionary-defaults.json'))
+    defaults_path = Path(os.environ.get('DICT_DEFAULTS_FILE', '/opt/mashiro-dict/app/dictionary-defaults.json'))
     try:
         defaults = json.loads(defaults_path.read_text(encoding='utf-8')) if defaults_path.exists() else {}
         if not isinstance(defaults, dict):

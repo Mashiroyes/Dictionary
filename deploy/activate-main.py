@@ -4,9 +4,9 @@ import subprocess
 import sys
 
 config = Path('/etc/nginx/conf.d/plan-https.conf')
-snippet = Path('/etc/nginx/plan-dictionary.inc')
+snippet = Path('/etc/nginx/mashiro-dictionary.inc')
 original = config.read_text()
-marker = ' include /etc/nginx/plan-dictionary.inc;\n'
+marker = ' include /etc/nginx/mashiro-dictionary.inc;\n'
 if marker in original:
     print('already active')
     sys.exit(0)
@@ -16,7 +16,7 @@ if original.count(needle) != 1:
 backup = Path('/etc/nginx/conf.d/plan-https.conf.before-dictionary')
 if not backup.exists():
     shutil.copy2(config, backup)
-shutil.copy2('/opt/plan-dict/app/deploy/nginx-dict.conf', snippet)
+shutil.copy2('/opt/mashiro-dict/app/deploy/nginx-dict.conf', snippet)
 config.write_text(original.replace(needle, marker + needle, 1))
 test = subprocess.run(['nginx','-t'])
 if test.returncode:

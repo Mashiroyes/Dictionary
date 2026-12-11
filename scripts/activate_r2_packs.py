@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-base = Path('/opt/plan-dict')
+base = Path('/opt/mashiro-dict')
 script = str(base / 'app/scripts/migrate_packed_assets.py')
 for ident in (sys.argv[1:] or ('nihon-kokugo', 'daijisen', 'kojien', 'lu-gusun', 'xinshiji')):
     folder = base / 'pack-staging' / ident

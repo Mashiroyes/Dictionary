@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('/opt/plan-dict/app/public')
+p=Path('/opt/mashiro-dict/app/public')
 j=p/'dictionary.js';s=j.read_text()
 def once(a,b):
  global s

@@ -1,6 +1,6 @@
 """Restore server-local Kojien JPEGs from the verified R2 archive if needed.
 
-Run as root. Requires mdict-utils and boto3 in /opt/plan-dict/app/lib.
+Run as root. Requires mdict-utils and boto3 in /opt/mashiro-dict/app/lib.
 """
 import hashlib
 import json
@@ -9,17 +9,17 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0,'/opt/plan-dict/app/lib')
+sys.path.insert(0,'/opt/mashiro-dict/app/lib')
 import boto3
 from mdict_utils.base.readmdict import MDD
 
 source='prototype/kojien/kojien-9687b4df.mdd'
 expected='9687b4df833c5fc54f1b74794ab267617e91de70c968e7200e1fb6ce3ab62469'
-creds=json.loads(Path('/etc/plan-dict/r2.json').read_text(encoding='utf-8'))
-manifest=json.loads(Path('/opt/plan-dict/indexes/kojien-jpg-manifest.json').read_text(encoding='utf-8'))
-root=Path('/opt/plan-dict/releases/current/assets/kojien').resolve()
+creds=json.loads(Path('/etc/mashiro-dict/r2.json').read_text(encoding='utf-8'))
+manifest=json.loads(Path('/opt/mashiro-dict/indexes/kojien-jpg-manifest.json').read_text(encoding='utf-8'))
+root=Path('/opt/mashiro-dict/releases/current/assets/kojien').resolve()
 client=boto3.client('s3',endpoint_url=creds['endpoint'],aws_access_key_id=creds['access_key'],aws_secret_access_key=creds['secret_key'],region_name='auto')
-with tempfile.TemporaryDirectory(prefix='kojien-restore-',dir='/opt/plan-dict') as tmp:
+with tempfile.TemporaryDirectory(prefix='kojien-restore-',dir='/opt/mashiro-dict') as tmp:
     tmp=Path(tmp)
     archive=tmp/'kojien.mdd'
     client.download_file(creds['bucket'],source,str(archive))

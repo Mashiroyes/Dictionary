@@ -7,22 +7,22 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, '/opt/plan-dict/app/lib')
+sys.path.insert(0, '/opt/mashiro-dict/app/lib')
 import boto3
 
 ident = sys.argv[1]
 if not ident.replace('-', '').replace('_', '').isalnum():
     raise SystemExit('invalid dictionary ID')
-destination = Path(sys.argv[2] if len(sys.argv) > 2 else '/opt/plan-dict/releases/current/assets/' + ident).resolve()
+destination = Path(sys.argv[2] if len(sys.argv) > 2 else '/opt/mashiro-dict/releases/current/assets/' + ident).resolve()
 destination.mkdir(parents=True, exist_ok=True)
-index = Path('/opt/plan-dict/indexes/packed') / (ident + '.sqlite3')
+index = Path('/opt/mashiro-dict/indexes/packed') / (ident + '.sqlite3')
 db = sqlite3.connect(f'file:{index.as_posix()}?mode=ro', uri=True)
 meta = dict(db.execute('SELECT key,value FROM metadata'))
 rows = db.execute('SELECT path,offset,size,sha256 FROM resources').fetchall()
 db.close()
 if meta.get('dictionary') != ident or not meta.get('etag'):
     raise ValueError('invalid pack index')
-creds = json.loads(Path('/etc/plan-dict/r2.json').read_text(encoding='utf-8'))
+creds = json.loads(Path('/etc/mashiro-dict/r2.json').read_text(encoding='utf-8'))
 s3 = boto3.client('s3', endpoint_url=creds['endpoint'], aws_access_key_id=creds['access_key'], aws_secret_access_key=creds['secret_key'], region_name='auto')
 head = s3.head_object(Bucket=creds['bucket'], Key=meta['object_key'])
 if head['ContentLength'] != int(meta['size']) or head['ETag'].strip('"') != meta['etag']:

@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=/opt/plan-dict
+base=/opt/mashiro-dict
 archive="$base/additional-20261211.tar.gz"
 stage="$base/releases/additional-20261211"
 current="$base/releases/current"

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 stage = Path(sys.argv[1]).resolve()
-current = Path('/opt/plan-dict/releases/current')
+current = Path('/opt/mashiro-dict/releases/current')
 expected = set(sys.argv[2:]) or {'shinmeikai8', 'kadokawa-kogo', 'gakken-kogo', 'guhanyu', 'shinjigen', 'jitsu', 'kanjipedia', 'scientific-ja-en'}
 if any(not ident.replace('-', '').replace('_', '').isalnum() for ident in expected):
     raise ValueError('invalid dictionary ID')

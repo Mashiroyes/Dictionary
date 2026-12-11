@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=/opt/plan-dict
+base=/opt/mashiro-dict
 archive="$base/data-release-1.tar.gz"
 release="$base/releases/release-1"
 expected=514cb1c7483bbf77d8f1a8779ba2208be20dcae118cd24682663b934050aa422
@@ -18,8 +18,8 @@ assert db.execute('select count(*) from entries').fetchone()[0] > 2000000
 PY
 ln -sfn "$release" "$base/releases/current.new"
 mv -Tf "$base/releases/current.new" "$base/releases/current"
-systemctl restart plan-dict
-systemctl is-active --quiet plan-dict
+systemctl restart mashiro-dict
+systemctl is-active --quiet mashiro-dict
 python3 - <<'PY'
 import json, time, urllib.request
 for path in ('/api/dict/list', '/api/dict/lookup?q=went'):

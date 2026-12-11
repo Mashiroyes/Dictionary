@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('/opt/plan-dict/app/public');j=p/'dictionary.js';s=j.read_text();start=s.index('function lookupCount(');end=s.index('function Pv(){',start)
+p=Path('/opt/mashiro-dict/app/public');j=p/'dictionary.js';s=j.read_text();start=s.index('function lookupCount(');end=s.index('function Pv(){',start)
 new='''function lookupCount(word,increment){
  const key=word.normalize("NFKC").trim().toLowerCase();let data={};
  try{let v=JSON.parse(localStorage.getItem("dict_lookup_counts_v1")||"{}");if(v&&typeof v==="object"&&!Array.isArray(v))data=v}catch{}

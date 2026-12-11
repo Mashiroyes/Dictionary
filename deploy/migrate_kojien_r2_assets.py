@@ -5,9 +5,9 @@ import os
 import sys
 from pathlib import Path
 
-root=Path('/opt/plan-dict/releases/current/assets/kojien').resolve()
-backup=Path('/opt/plan-dict/kojien-jpeg-r2-rollback').resolve()
-manifest=json.loads(Path('/opt/plan-dict/indexes/kojien-jpg-manifest.json').read_text(encoding='utf-8'))
+root=Path('/opt/mashiro-dict/releases/current/assets/kojien').resolve()
+backup=Path('/opt/mashiro-dict/kojien-jpeg-r2-rollback').resolve()
+manifest=json.loads(Path('/opt/mashiro-dict/indexes/kojien-jpg-manifest.json').read_text(encoding='utf-8'))
 mode=sys.argv[1]
 if mode not in ('stage','restore','purge'):raise SystemExit('expected stage, restore or purge')
 if mode=='stage' and backup.exists():raise SystemExit('rollback directory already exists')

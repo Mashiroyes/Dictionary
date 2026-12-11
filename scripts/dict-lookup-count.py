@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('/opt/plan-dict/app/public');j=p/'dictionary.js';s=j.read_text()
+p=Path('/opt/mashiro-dict/app/public');j=p/'dictionary.js';s=j.read_text()
 def once(a,b):
  global s
  assert s.count(a)==1,(a[:120],s.count(a));s=s.replace(a,b,1)

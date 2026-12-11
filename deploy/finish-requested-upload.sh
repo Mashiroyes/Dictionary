@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=/opt/plan-dict
+base=/opt/mashiro-dict
 archive="$base/requested-20261211.tar.gz"
 expected_size=989369497
 expected_sha=25092426a4fed0c2a367ad05a5ffa647bd79f0cec380f68bf7c5f4cd11852ddd

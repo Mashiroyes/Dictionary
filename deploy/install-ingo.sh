@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-base=/opt/plan-dict
+base=/opt/mashiro-dict
 archive="$base/ingo-20261211.tar.gz"
 stage="$base/releases/ingo-20261211"
 current="$base/releases/current"

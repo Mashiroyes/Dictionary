@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('/opt/plan-dict/app/public');j=p/'dictionary.js';s=j.read_text()
+p=Path('/opt/mashiro-dict/app/public');j=p/'dictionary.js';s=j.read_text()
 helper='''let selectionLookupButton=null,selectionLookupOwner=null;
 function setupSelectionLookup(root,onLookup){
  let timer=null;
