@@ -147,6 +147,7 @@
       }
 
       const jaBoldStyles = {
+        oald: '.dict-content .oald{display:block!important}',
         shinmeikai8: '.dict-content [data-name="語釈"]{font-weight:700!important}.dict-content [data-name="用例G"],.dict-content [data-name="用例"],.dict-content [data-name="用例G"] *{font-weight:400!important}',
         daijisen: '.dict-content section.description{font-weight:700}.dict-content section.description tatoe,.dict-content section.description tatoe *,.dict-content section.description dedokoro,.dict-content section.description .hinshi,.dict-content section.description bungot,.dict-content section.description bungo{font-weight:400!important}',
         meikyo: '.dict-content .語釈{font-weight:700!important}.dict-content .用例,.dict-content .用例 *{font-weight:400!important}',
