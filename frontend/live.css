@@ -88,3 +88,5 @@
 .dictionary-page .notes-open{right:100px!important}
 .dictionary-page .dictionary-header .dictionary-font-settings{top:calc(var(--dict-toolbar-top) + var(--dict-toolbar-height) + 6px)!important;right:0!important}
 @media(max-width:600px){.dictionary-page{--dict-toolbar-height:44px}}
+
+.dictionary-card .dictionary-body{padding-top:12px}
