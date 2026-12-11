@@ -57,6 +57,7 @@ def collect_admin_stats(force: bool = False) -> dict:
     day_requests = Counter()
     day_lookups = Counter()
     day_queries = defaultdict(Counter)
+    month_queries = defaultdict(Counter)
     ip_info = {}
 
     def process_file(path: str, is_dedicated: bool):
@@ -109,6 +110,7 @@ def collect_admin_stats(force: bool = False) -> dict:
                         if word:
                             all_queries[word] += 1
                             day_queries[day][word] += 1
+                            month_queries[day[:7]][word] += 1
 
     for p in dict_logs:
         process_file(p, True)
@@ -150,6 +152,7 @@ def collect_admin_stats(force: bool = False) -> dict:
             'days_tracked': len(daily),
         },
         'daily': daily,
+        'monthly_top_queries': {m: [{'word': w, 'count': c} for w, c in cnt.most_common(30)] for m, cnt in month_queries.items()},
         'all_top_queries': [{'word': w, 'count': c} for w, c in all_queries.most_common(30)],
         'top_visitors': recent_visitors,
     }

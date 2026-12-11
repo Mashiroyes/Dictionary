@@ -158,6 +158,7 @@
         <h2 id="queriesTitle">当天热门查询词汇</h2>
         <div class="tabs">
           <button type="button" class="tab active" id="tabDay">当天</button>
+          <button type="button" class="tab" id="tabMonth">当月</button>
           <button type="button" class="tab" id="tabAll">累计</button>
         </div>
       </div>
@@ -197,6 +198,10 @@ function renderQueries() {
   if (queryMode === 'all') {
     title.textContent = '累计热门查询词汇 (Top 30)';
     items = stateData.all_top_queries || [];
+  } else if (queryMode === 'month') {
+    const ym = (selectedDate || stateData.today || '').slice(0, 7);
+    title.textContent = ym + ' 当月热门查询词汇';
+    items = (stateData.monthly_top_queries && stateData.monthly_top_queries[ym]) || [];
   } else {
     const dayObj = (stateData.daily || []).find(d => d.date === selectedDate);
     title.textContent = (selectedDate || stateData.today) + ' 热门查询词汇';
@@ -247,11 +252,8 @@ function render() {
     tbody.querySelectorAll('tr.day-row').forEach(tr => {
       tr.addEventListener('click', () => {
         selectedDate = tr.dataset.date;
-        queryMode = 'day';
-        document.getElementById('tabDay').classList.add('active');
-        document.getElementById('tabAll').classList.remove('active');
         tbody.querySelectorAll('tr.day-row').forEach(r => r.classList.toggle('selected', r === tr));
-        renderQueries();
+        setQueryMode(queryMode === 'month' ? 'month' : 'day');
       });
     });
   }
@@ -327,18 +329,16 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
 });
 
 document.getElementById('refreshBtn').addEventListener('click', () => load(true));
-document.getElementById('tabDay').addEventListener('click', () => {
-  queryMode = 'day';
-  document.getElementById('tabDay').classList.add('active');
-  document.getElementById('tabAll').classList.remove('active');
+function setQueryMode(mode) {
+  queryMode = mode;
+  document.getElementById('tabDay').classList.toggle('active', mode === 'day');
+  document.getElementById('tabMonth').classList.toggle('active', mode === 'month');
+  document.getElementById('tabAll').classList.toggle('active', mode === 'all');
   renderQueries();
-});
-document.getElementById('tabAll').addEventListener('click', () => {
-  queryMode = 'all';
-  document.getElementById('tabAll').classList.add('active');
-  document.getElementById('tabDay').classList.remove('active');
-  renderQueries();
-});
+}
+document.getElementById('tabDay').addEventListener('click', () => setQueryMode('day'));
+document.getElementById('tabMonth').addEventListener('click', () => setQueryMode('month'));
+document.getElementById('tabAll').addEventListener('click', () => setQueryMode('all'));
 
 load(false);
 </script>
