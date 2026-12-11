@@ -74,9 +74,8 @@
 /* Top-left dictionary home icon */
 .dictionary-page>.page-heading{padding:4px 4px 2px}
 .dictionary-page>.page-heading p{margin:0 0 8px}
-.dictionary-home-link{position:fixed;top:18px;left:20px;z-index:30;display:inline-flex;align-items:center;justify-content:center;flex:none;width:56px;height:56px;border-radius:12px;border:none;background:transparent;padding:0;overflow:hidden;text-decoration:none;transition:opacity .15s,transform .15s}
+.dictionary-home-link{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;width:46px;height:46px;margin-right:2px;border-radius:10px;border:none;background:transparent;padding:0;overflow:hidden;text-decoration:none;transition:opacity .15s,transform .15s}
 .dictionary-home-link:hover{opacity:.88;transform:scale(1.03)}
 .dictionary-home-link:active{transform:scale(.96)}
 .dictionary-home-icon{width:100%;height:100%;display:block;object-fit:cover}
-@media(max-width:1680px) and (min-width:769px){#dictionary-root{padding-left:96px}}
-@media(max-width:768px){.dictionary-home-link{position:static;width:46px;height:46px;margin:0 0 8px}}
+@media(max-width:600px){.dictionary-home-link{width:42px;height:42px}}
