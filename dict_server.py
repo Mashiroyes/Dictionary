@@ -1,3 +1,5 @@
+import hashlib
+import time
 """Private, read-only dictionary API. Bind to loopback behind an authenticated proxy."""
 import hmac
 import heapq
@@ -335,7 +337,84 @@ def asset(ident: str, path: str, request: Request):
     return FileResponse(target, headers=headers)
 
 
+def _load_admin_creds():
+    cred_dir = os.environ.get('CREDENTIALS_DIRECTORY', '')
+    p = Path(cred_dir) / 'admin.json' if cred_dir else Path('/etc/mashiro-dict/admin-auth.json')
+    if not p.is_file():
+        return None
+    try:
+        return json.loads(p.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def _sign_admin_session(username: str, secret: str, exp: int) -> str:
+    payload = f'{username}:{exp}'
+    sig = hmac.new(secret.encode(), payload.encode(), 'sha256').hexdigest()
+    return f'{payload}:{sig}'
+
+
+def _verify_admin_session(request: Request) -> bool:
+    creds = _load_admin_creds()
+    if not creds:
+        return False
+    token = request.cookies.get('dict_admin_session', '')
+    parts = token.split(':')
+    if len(parts) != 3:
+        return False
+    username, exp_s, sig = parts
+    if username != creds.get('username'):
+        return False
+    try:
+        exp = int(exp_s)
+    except ValueError:
+        return False
+    if exp < int(time.time()):
+        return False
+    expected = hmac.new(creds['session_secret'].encode(), f'{username}:{exp}'.encode(), 'sha256').hexdigest()
+    return hmac.compare_digest(sig, expected)
+
+
+@app.post('/api/dict/admin/login')
+async def admin_login(request: Request):
+    creds = _load_admin_creds()
+    if not creds:
+        raise HTTPException(503, 'Admin auth not configured')
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(400, 'Invalid JSON')
+    user = str(body.get('username', '')).strip()
+    pw = str(body.get('password', ''))
+    pw_hash = hashlib.pbkdf2_hmac('sha256', pw.encode(), creds['salt'].encode(), 200000).hex()
+    if not (hmac.compare_digest(user, creds['username']) and hmac.compare_digest(pw_hash, creds['password_hash'])):
+        raise HTTPException(401, '用户名或密码错误')
+    max_age = 365 * 86400
+    exp = int(time.time()) + max_age
+    cookie_val = _sign_admin_session(user, creds['session_secret'], exp)
+    resp = Response(json.dumps({'ok': True, 'username': user}), media_type='application/json')
+    resp.set_cookie(
+        'dict_admin_session',
+        cookie_val,
+        max_age=max_age,
+        httponly=True,
+        secure=True,
+        samesite='lax',
+        path='/',
+    )
+    return resp
+
+
+@app.post('/api/dict/admin/logout')
+def admin_logout():
+    resp = Response(json.dumps({'ok': True}), media_type='application/json')
+    resp.delete_cookie('dict_admin_session', path='/')
+    return resp
+
+
 @app.get('/api/dict/admin/stats')
-def admin_stats(refresh: int = 0):
+def admin_stats(request: Request, refresh: int = 0):
+    if not _verify_admin_session(request):
+        raise HTTPException(401, 'Unauthorized')
     from admin_stats import collect_admin_stats
     return collect_admin_stats(force=bool(refresh))

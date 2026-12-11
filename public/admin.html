@@ -10,12 +10,26 @@
   *{box-sizing:border-box}
   body{margin:0;background:#f6f9fb;color:#172235;font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
   .wrap{max-width:1160px;margin:0 auto;padding:24px 20px 48px}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:380px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px 26px;box-shadow:0 8px 24px #0f172a0d}
+  .login-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .login-head img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+  .login-head h1{font-size:19px;margin:0}
+  .login-head p{font-size:13px;color:#64798d;margin:2px 0 0}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;color:#475569;margin-bottom:6px}
+  .field input{width:100%;height:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font:15px inherit;outline:none;transition:border-color .15s}
+  .field input:focus{border-color:#0b7a99;box-shadow:0 0 0 3px #0b7a9920}
+  .login-btn{width:100%;height:42px;border:none;border-radius:8px;background:#0b7a99;color:#fff;font:600 15px inherit;cursor:pointer;margin-top:4px;transition:background .15s}
+  .login-btn:hover{background:#096580}
+  .login-btn:disabled{opacity:.6;cursor:wait}
+  .login-hint{font-size:12px;color:#64798d;margin-top:12px;text-align:center}
   .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
   .brand img{width:42px;height:42px;border-radius:10px;object-fit:cover;display:block}
   .brand h1{font-size:20px;margin:0;font-weight:700}
   .brand span{font-size:13px;color:#64798d;display:block}
-  .actions{display:flex;align-items:center;gap:10px}
+  .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .meta{font-size:13px;color:#64798d}
   .btn{appearance:none;border:1px solid #d5e0e8;background:#fff;color:#334155;border-radius:8px;padding:7px 14px;font:500 14px/1.4 inherit;cursor:pointer;text-decoration:none;transition:all .15s}
   .btn:hover{border-color:#0b7a99;color:#0b7a99;background:#f0f9ff}
@@ -47,11 +61,36 @@
   .word-pill:hover{border-color:#0b7a99;background:#f0f9ff;color:#0b7a99}
   .word-pill em{font-style:normal;font-size:12px;color:#64798d;background:#e2e8f0;padding:1px 6px;border-radius:99px}
   .empty{color:#94a3b8;font-size:14px;padding:16px 0;text-align:center}
-  .err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+  .err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:14px}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<div id="loginView" class="login-wrap" hidden>
+  <form id="loginForm" class="login-card">
+    <div class="login-head">
+      <img src="/favicon.svg" alt="Mashiro Dict">
+      <div>
+        <h1>Mashiro Dict 管理后台</h1>
+        <p>登录一次长期有效（365 天免重登）</p>
+      </div>
+    </div>
+    <div id="loginErr" class="err" hidden></div>
+    <div class="field">
+      <label for="username">用户名</label>
+      <input id="username" name="username" type="text" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button id="loginBtn" class="login-btn" type="submit">登录</button>
+    <div class="login-hint"><a href="/" style="color:#0b7a99;text-decoration:none">← 返回词典首页</a></div>
+  </form>
+</div>
+
+<div id="appView" class="wrap" hidden>
   <header class="topbar">
     <a class="brand" href="/" title="返回词典首页">
       <img src="/favicon.svg" alt="Mashiro Dict">
@@ -64,6 +103,7 @@
       <span class="meta" id="updatedAt">加载中...</span>
       <button class="btn btn-primary" id="refreshBtn" type="button">刷新数据</button>
       <a class="btn" href="/">返回词典</a>
+      <button class="btn" id="logoutBtn" type="button">退出登录</button>
     </div>
   </header>
 
@@ -131,8 +171,22 @@ let stateData = null;
 let selectedDate = null;
 let queryMode = 'day';
 
+const loginView = document.getElementById('loginView');
+const appView = document.getElementById('appView');
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showLogin() {
+  appView.hidden = true;
+  loginView.hidden = false;
+  document.getElementById('username').focus();
+}
+
+function showApp() {
+  loginView.hidden = true;
+  appView.hidden = false;
 }
 
 function renderQueries() {
@@ -211,11 +265,20 @@ async function load(force = false) {
   btn.disabled = true;
   btn.textContent = '刷新中...';
   try {
-    const res = await fetch('/api/dict/admin/stats' + (force ? '?refresh=1' : ''), { cache: 'no-store' });
+    const res = await fetch('/api/dict/admin/stats' + (force ? '?refresh=1' : ''), {
+      cache: 'no-store',
+      credentials: 'same-origin',
+    });
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
     if (!res.ok) throw new Error('HTTP ' + res.status);
     stateData = await res.json();
+    showApp();
     render();
   } catch (e) {
+    showApp();
     err.textContent = '加载统计失败：' + e.message;
     err.hidden = false;
   } finally {
@@ -223,6 +286,45 @@ async function load(force = false) {
     btn.textContent = '刷新数据';
   }
 }
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const err = document.getElementById('loginErr');
+  const btn = document.getElementById('loginBtn');
+  err.hidden = true;
+  btn.disabled = true;
+  btn.textContent = '登录中...';
+  try {
+    const res = await fetch('/api/dict/admin/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+      }),
+    });
+    if (!res.ok) {
+      err.textContent = '用户名或密码错误';
+      err.hidden = false;
+      return;
+    }
+    document.getElementById('password').value = '';
+    await load(true);
+  } catch (ex) {
+    err.textContent = '登录请求失败：' + ex.message;
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '登录';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch('/api/dict/admin/logout', { method: 'POST', credentials: 'same-origin' });
+  stateData = null;
+  showLogin();
+});
 
 document.getElementById('refreshBtn').addEventListener('click', () => load(true));
 document.getElementById('tabDay').addEventListener('click', () => {
