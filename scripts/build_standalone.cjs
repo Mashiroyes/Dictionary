@@ -1,0 +1,12 @@
+const fs=require('fs'),path=require('path'),esbuild=require('esbuild'),crypto=require('crypto');
+const root=path.resolve(__dirname,'..'),front=path.join(root,'frontend'),out=path.join(root,'deploy/public');
+const read=n=>fs.readFileSync(path.join(front,n),'utf8');
+const storage=read('word-notes.mjs').replace(/^export /gm,'');
+const ui=esbuild.transformSync(read('notes-ui.jsx'),{loader:'jsx',jsxFactory:'W.createElement',jsxFragment:'W.Fragment'}).code;
+const source=read('vendor-snapshot.js')+'\n'+storage+'\n'+ui+'\n'+read('dictionary-live-source.js');
+const js=esbuild.transformSync(source,{loader:'js',minify:true,legalComments:'inline'}).code;
+const css=read('live.css')+'\n'+read('notes.css');
+const hash=crypto.createHash('sha256').update(js).update(css).update(read('favicon.svg')).digest('hex').slice(0,16);
+const html=read('live.html').replaceAll('20261211-recovered20',hash);
+fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'dictionary.js'),js);fs.writeFileSync(path.join(out,'dictionary.css'),css);fs.writeFileSync(path.join(out,'index.html'),html);fs.writeFileSync(path.join(out,'favicon.svg'),read('favicon.svg')); 
+console.log('Built version',hash);

@@ -1,0 +1,6 @@
+[
+  {"id":"lu-gusun", "name":"陆谷孙英汉大词典（第2版）", "lang":"en", "priority":10, "mdx":"raw_dicts/lu-gusun/dictionary.mdx", "mdd":[], "resources":"raw_dicts/lu-gusun"},
+  {"id":"kojien", "name":"广辞苑", "lang":"ja", "priority":20, "mdx":"raw_dicts/kojien/dictionary.mdx", "mdd":["raw_dicts/kojien/dictionary.mdd"], "resources":"raw_dicts/kojien"},
+  {"id":"nihongo-shin", "name":"日本语新辞典", "lang":"ja", "priority":30, "mdx":"raw_dicts/nihongo-shin/dictionary.mdx", "mdd":["raw_dicts/nihongo-shin/dictionary.mdd"], "resources":"raw_dicts/nihongo-shin"},
+  {"id":"nihon-kokugo", "name":"日本国語大辞典 第二版", "lang":"ja", "priority":40, "mdx":"raw_dicts/nihon-kokugo/dictionary.mdx", "mdd":["raw_dicts/nihon-kokugo/dictionary.mdd"], "resources":"raw_dicts/nihon-kokugo"}
+]

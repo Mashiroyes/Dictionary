@@ -1,0 +1,22 @@
+[Unit]
+Description=Plan private dictionary service
+After=network.target
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+WorkingDirectory=/opt/plan-dict/app
+Environment=PYTHONPATH=/opt/plan-dict/app/lib
+Environment=DICT_DATA_DIR=/opt/plan-dict/releases/current
+Environment=DICT_TRUST_AUTHENTICATED_PROXY=1
+ExecStart=/usr/bin/python3 -m uvicorn dict_server:app --host 127.0.0.1 --port 18742
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+import * as React from 'react';
+import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import { Slot } from '@radix-ui/react-slot';
+import { Check } from 'lucide-react';
+import { cva } from 'class-variance-authority';
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+const cn=(...inputs)=>twMerge(clsx(inputs));
+const buttonVariants=cva('ui-button',{variants:{variant:{default:'ui-button-default',outline:'ui-button-outline',ghost:'ui-button-ghost'},size:{default:'ui-button-default-size',sm:'ui-button-sm'}},defaultVariants:{variant:'default',size:'default'}});
+export const Button=React.forwardRef(({className,variant,size,asChild=false,...props},ref)=>{const Comp=asChild?Slot:'button';return React.createElement(Comp,{className:cn(buttonVariants({variant,size,className})),ref,...props})});
+export const Input=React.forwardRef(({className,type,...props},ref)=>React.createElement('input',{type,className:cn('ui-input',className),ref,...props}));
+export const Card=React.forwardRef(({className,...props},ref)=>React.createElement('div',{ref,className:cn('ui-card',className),...props}));
+export const Badge=({className,...props})=>React.createElement('span',{className:cn('ui-badge',className),...props});
+export const Checkbox=React.forwardRef(({className,...props},ref)=>React.createElement(CheckboxPrimitive.Root,{ref,className:cn('ui-checkbox',className),...props},React.createElement(CheckboxPrimitive.Indicator,{className:'ui-checkbox-indicator'},React.createElement(Check,{size:14,strokeWidth:3}))));

@@ -1,0 +1,28 @@
+# Local Python dependencies & bytecode
+lib/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+
+# Backup files & local artifacts
+*.before-*
+*.bak
+*.log
+*.tar
+*.tar.gz
+*.zip
+
+# Databases & caches
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Secrets & environment files
+.env
+.env.*
+r2.json

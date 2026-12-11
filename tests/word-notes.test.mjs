@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeWord, updateNote, readNotes, mergeNotes, notesTsv} from '../frontend/word-notes.mjs';
+function store(){let data={};return {getItem:k=>data[k]??null,setItem:(k,v)=>{data[k]=v}}}
+test('normalization, save, edit and deletion',()=>{const s=store();assert.equal(normalizeWord(' ＣＡＴ '),'cat');updateNote('ＣＡＴ','hello',s,100);updateNote('cat','new',s,200);assert.deepEqual(readNotes(s).cat,{word:'ＣＡＴ',content:'new',createdAt:100,updatedAt:200});updateNote('cat',' ',s);assert.deepEqual(readNotes(s),{})});
+test('merge newer records atomically and generate TSV',()=>{const s=store();updateNote('cat','before',s,100);mergeNotes({version:1,notes:{cat:{word:'cat',content:'after\nline',createdAt:1,updatedAt:200}}},s);assert.equal(readNotes(s).cat.content,'after\nline');assert.match(notesTsv(readNotes(s)),/after\nline/);assert.throws(()=>mergeNotes({version:1,notes:{bad:{word:'other',content:'x',createdAt:1,updatedAt:2}}},s));assert.equal(readNotes(s).cat.content,'after\nline')});
+test('storage errors do not pretend to save',()=>{const s={getItem:()=>null,setItem:()=>{throw Object.assign(new Error(),{name:'QuotaExceededError'})}};assert.throws(()=>updateNote('cat','x',s),/空间不足/)});
+test('invalid storage and special property keys are safe',()=>{const s=store();updateNote('__proto__','safe',s,1);assert.equal(readNotes(s).__proto__.content,'safe');s.setItem('dict_word_notes_v1','not-json');assert.throws(()=>updateNote('cat','new',s),/无法读取/);assert.equal(s.getItem('dict_word_notes_v1'),'not-json')});
+test('older import never replaces a newer local note',()=>{const s=store();updateNote('cat','newest',s,300);mergeNotes({version:1,notes:{cat:{word:'cat',content:'old',createdAt:1,updatedAt:100}}},s);assert.equal(readNotes(s).cat.content,'newest')});

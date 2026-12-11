@@ -1,0 +1,27 @@
+.notes-open{position:absolute;right:100px;top:0;height:44px;border:1px solid #d5e0e8;background:#fff;color:#506678;border-radius:8px;padding:0 12px;cursor:pointer}.word-notes-area{display:grid;gap:10px}.word-notes-area:empty{display:none}.word-note-add{justify-self:start;background:transparent;border:0;color:#087fae;cursor:pointer;padding:4px}.word-note-card,.word-note-new{padding:14px;background:#fffae8;border:1px solid #eadba9;border-radius:9px;color:#283342}.word-note-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.word-note-head small{color:#7b7160}.word-note-actions{margin-left:auto;display:flex;gap:8px}.word-note-card button,.word-note-new button,.notes-drawer button{cursor:pointer}.word-note-content{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}.word-note-card textarea{box-sizing:border-box;display:block;width:100%;min-height:120px;margin:10px 0;padding:8px;font:inherit}.notes-overlay{position:fixed;inset:0;background:#0006;z-index:1001;display:flex;justify-content:flex-end}.notes-drawer{width:min(500px,100%);height:100%;overflow:auto;background:white;padding:20px;box-sizing:border-box}.notes-drawer header{display:flex;justify-content:space-between;align-items:center}.notes-drawer>input{width:100%;padding:8px}.notes-drawer select{margin:10px 0}.notes-backup{display:flex;gap:7px;flex-wrap:wrap}.notes-list{display:grid;gap:8px;margin-top:15px}.notes-list>button{text-align:left;display:grid;gap:5px;padding:10px;background:#fffae8;border:1px solid #eadba9;border-radius:6px}.notes-list span{white-space:pre-wrap;overflow-wrap:anywhere}.notes-list small{color:#718096}.notes-toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#263b45;color:white;padding:8px 14px;border-radius:8px;z-index:1002}.dictionary-selection-lookup{display:flex;padding:0;overflow:hidden}.dictionary-selection-lookup[hidden]{display:none}.dictionary-selection-lookup button{border:0;background:transparent;color:inherit;padding:7px 12px;cursor:pointer;font:inherit}.dictionary-selection-lookup button+button{border-left:1px solid #ffffff55}@media(max-width:850px){.notes-open{position:static;display:inline-block;margin:2px 0}.dictionary-search,.has-results .dictionary-search{padding-right:94px}}
+.notes-open{z-index:22}.has-results .notes-open{top:9px}@media(max-width:850px){.notes-open{position:absolute;top:0;right:100px;margin:0}.has-results .notes-open{top:9px}.dictionary-search,.has-results .dictionary-search{padding-right:180px}}@media(max-width:600px){.notes-open{top:14px;height:46px}.has-results .notes-open{top:9px}}
+
+.dictionary-selection-lookup button:disabled{opacity:.45;cursor:not-allowed}
+/* Personal notes: a compact single card aligned with dictionary results. */
+.word-note-add.ui-button{display:flex;justify-content:space-between;gap:12px;width:100%;min-width:0;height:auto;min-height:40px;padding:8px 14px;border:1px dashed #cbd8e3;border-radius:10px;background:#f8fbfd;color:#587486;text-align:left;font-size:14px;white-space:normal}
+.word-note-add.ui-button:hover{border-color:#78aebf;background:#edf8fb;color:#087fae}
+.word-note-hint{flex:none;color:#98a8b4;font-size:12px;font-weight:400;white-space:nowrap}
+.word-note-card{min-width:0;overflow:hidden;padding:0;border:1px solid #e9dfce;border-left:4px solid #d97706;border-radius:10px;background:#fff;color:#283342;box-shadow:0 5px 18px #20364a1a}
+.word-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#fffbeb;border-bottom:1px solid #f0e6d4}
+.word-note-title{display:flex;align-items:center;flex:1 1 200px;min-width:0;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.word-note-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:6px;color:#a65b0a;background:#fef0d4;font-size:13px;font-weight:700;white-space:nowrap}
+.word-note-target{display:inline-flex;align-items:center;gap:5px;color:#8b7357;font-size:12px}
+.word-note-target select{max-width:190px;min-width:0;padding:4px 6px;border:1px solid #ded6c8;border-radius:6px;background:#fff;color:#506678;font:inherit}
+.word-note-actions{display:flex;flex:none;gap:6px;margin-left:auto}
+.word-note-delete.ui-button{color:#a84f4f;border-color:#edcece;background:#fff}
+.word-note-delete.ui-button:hover{background:#fff3f3;border-color:#dca3a3}
+.word-note-body{padding:12px 14px;background:#fff}
+.word-note-card textarea{box-sizing:border-box;display:block;width:100%;min-width:0;min-height:76px;max-height:240px;margin:0;padding:10px 12px;overflow-y:auto;resize:vertical;border:1px solid #d8e2ea;border-radius:8px;background:#fff;color:#172235;font:inherit;line-height:1.5}
+.word-note-card textarea:focus{outline:none;border-color:#4a9ccd;box-shadow:0 0 0 3px #3b9bd62b}
+.word-note-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.word-note-status,.word-note-updated{color:#94a3b0;font-size:12px}
+.word-note-footer-actions{display:flex;gap:8px;margin-left:auto}
+.word-note-content{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;line-height:1.6}
+.word-note-updated{display:block;margin-top:6px}
+.notes-list .notes-list-item.ui-button{display:grid;justify-content:stretch;align-items:start;width:100%;height:auto;min-width:0;white-space:normal;line-height:1.4}
+@media(max-width:600px){.word-note-hint{display:none}.word-note-head{padding:9px 10px}.word-note-body{padding:10px}.word-note-target select{max-width:150px}.word-note-footer{gap:6px}.word-note-status{flex:1 1 100%}}
